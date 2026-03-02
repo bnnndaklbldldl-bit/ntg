@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time sowieee for not messaging (TIME)</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Quicksand:wght@300;400;600&display=swap');
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+    background:#000;
+    color:#fff;
+    font-family:'Quicksand',sans-serif;
+    overflow:hidden;
+    cursor:none;
+}
+
+#gargantua { 
+    position: fixed; 
+    top: 50%; left: 50%; transform: translate(-50%, -50%); 
+    width: 70vw; height: 70vw; border-radius: 50%; 
+    background: radial-gradient(circle, rgba(0,0,0,1) 15%, rgba(255, 165, 0, 0.15) 30%, transparent 65%); 
+    box-shadow: 0 0 120px 60px rgba(255, 165, 0, 0.1); 
+    z-index: -1; 
+    animation: breathe 8s infinite alternate; 
+    pointer-events: none;
+}
+@keyframes breathe { 
+    0% { opacity: 0.8; transform: translate(-50%, -50%) scale(0.95); } 
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 
+}
+
+#video-container {
+    position: fixed;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22vw;
+    aspect-ratio: 9/16;
+    background: #000;
+    border: 4px solid #ffd700;
+    border-radius: 20px;
+    z-index: 5;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 2s ease;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+#bgVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#overlay{
+    position:fixed;
+    inset:0;
+    background:#000;
+    z-index:10000;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    transition:opacity 1s ease;
+}
+
+#start-btn{
+    padding:20px 60px;
+    font-family:'Orbitron',sans-serif;
+    background:transparent;
+    color:#ffd700;
+    border:1px solid #ffd700;
+    letter-spacing:10px;
+    transition:0.5s;
+    cursor:none;
+    animation: glowButton 2s infinite alternate;
+}
+
+@keyframes glowButton {
+    0% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+    100% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.6); }
+}
+
+#start-btn:hover{
+    background:#ffd700;
+    color:#000;
+    box-shadow:0 0 50px #ffd700;
+}
+
+#audio-status{
+    color:#fff;
+    font-size:1.5rem;
+    font-weight: 600;
+    margin-top:25px;
+    letter-spacing: 2px;
+    animation: pulseText 1.5s infinite alternate;
+}
+
+@keyframes pulseText {
+    0% { opacity: 0.6; text-shadow: 0 0 5px #ffd700; }
+    100% { opacity: 1; text-shadow: 0 0 20px #ffd700; }
+}
+
+#cursor{
+    width:12px;
+    height:12px;
+    background:#ffd700;
+    border-radius:50%;
+    position:fixed;
+    pointer-events:none;
+    z-index:20000;
+    animation: pulse 0.8s infinite alternate;
+}
+@keyframes pulse { 
+    0% { box-shadow: 0 0 10px #ffd700; transform: scale(1); } 
+    100% { box-shadow: 0 0 25px #ffd700; transform: scale(1.5); } 
+}
+
+#stars{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-2;
+}
+
+#main-content{
+    opacity:0;
+    visibility:hidden;
+    transition:opacity 2s ease;
+    height:100vh;
+    overflow-y:auto;
+    scroll-behavior:smooth;
+    scroll-snap-type: y mandatory;
+}
+
+section{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    padding-left: 10%;
+    text-align:left;
+    scroll-snap-align: start;
+}
+
+.glass{
+    background:rgba(255,255,255,0.03);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.05);
+    border-radius:20px;
+    padding:60px;
+    max-width:600px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    animation: floatPanel 6s ease-in-out infinite;
+    position: relative;
+    z-index: 10;
+}
+
+@keyframes floatPanel {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+h1{
+    font-family:'Orbitron',sans-serif;
+    font-size:2.5rem;
+    letter-spacing:5px;
+    color:#ffd700;
+    margin-bottom:30px;
+}
+
+p{
+    font-size:1.3rem;
+    line-height:2;
+    color:#d1d1d1;
+}
+
+.highlight{ color:#ffd700; font-weight:600; }
+
+.tars-data{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:25px;
+    margin:30px 0;
+    font-family:'Orbitron',sans-serif;
+}
+
+.data-point{
+    border-left:3px solid #ffd700;
+    padding-left:15px;
+}
+
+.label{
+    font-size:0.8rem;
+    color:#aaa;
+    text-transform:uppercase;
+}
+
+.value{
+    font-size:1.2rem;
+    color:#fff;
+    margin-top:5px;
+}
+
+.slider-container { width: 100%; margin-top: 10px; }
+input[type="range"] { -webkit-appearance: none; width: 100%; background: transparent; cursor: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: rgba(255, 215, 0, 0.2); border-radius: 5px; }
+input[type="range"]::-webkit-slider-thumb { height: 18px; width: 18px; border-radius: 50%; background: #ffd700; -webkit-appearance: none; margin-top: -6px; }
+
+.interaction{ position:relative; height:150px; margin-top:50px; }
+.btn{ padding:18px 50px; font-family:'Orbitron',sans-serif; font-weight:bold; border:none; cursor:none; transition: 0.3s ease-out; }
+#yes-btn{ background:#ffd700; color:#000; box-shadow: 0 0 15px #ffd700; }
+#no-btn{ background:#ff4757; color:#fff; position:absolute; left: 200px; box-shadow: 0 0 15px #ff4757; }
+
+/* Falling Hearts CSS */
+.heart {
+    position: fixed;
+    top: -10vh;
+    color: #ff4757;
+    font-size: 2rem;
+    z-index: 100;
+    animation: fall linear forwards;
+    pointer-events: none;
+    text-shadow: 0 0 10px #ff4757;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+}
+
+/* Thank You Background Glow */
+#thankyou-bg {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255,71,87,0.2) 0%, rgba(0,0,0,0) 70%);
+    opacity: 0;
+    transition: opacity 2s ease;
+    z-index: 1;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<div id="gargantua"></div>
+<div id="thankyou-bg"></div>
+
+<div id="video-container">
+    <video id="bgVideo" loop muted playsinline>
+        <source src="video.mp4" type="video/mp4">
+    </video>
+</div>
+
+<div id="overlay">
+    <button id="start-btn" onclick="initiate()">Press the button</button>
+    <p id="audio-status">Ensure your volume is UP</p>
+</div>
+
+<audio id="bgMusic" loop>
+    <source src="https://files.catbox.moe/r8cpgq.mp3" type="audio/mpeg">
+</audio>
+
+<div id="cursor"></div>
+
+<div id="main-content">
+<section>
+<div class="glass">
+<h1>For (TIME)</h1>
+<p>I traveled through the silence to find the right words. I'm sorry for everything I said.</p>
+<p style="margin-top:20px;font-size:0.8rem;color:#aaa;">(Scroll to stabilize connection)</p>
+</div>
+</section>
+
+<section>
+<div class="glass">
+<h1>The Singularity</h1>
+<p>My words were a mistake, but my feelings for you are the <span class="highlight">one constant</span> that never changes.</p>
+<div class="tars-data">
+<div class="data-point">
+    <div class="label">Honesty <span id="honesty-val" class="highlight">95%</span></div>
+    <div class="slider-container"><input type="range" id="honesty-slider" min="0" max="100" value="95"></div>
+</div>
+<div class="data-point">
+    <div class="label">Humour <span id="humor-val" class="highlight">0%</span></div>
+    <div class="slider-container"><input type="range" id="humor-slider" min="0" max="100" value="0"></div>
+</div>
+<div class="data-point"><div class="label">Regret</div><div class="value">MAXIMUM</div></div>
+<div class="data-point"><div class="label">Subject</div><div class="value">(TIME)</div></div>
+</div>
+</div>
+</section>
+
+<section id="resolution">
+<div class="glass" id="action-box">
+<h1>Fix the Future?</h1>
+<p>Will you forgive me and help me close this loop?</p>
+<div class="interaction">
+<button class="btn" id="yes-btn" onclick="celebrate()">YES</button>
+<button class="btn" id="no-btn" onmouseover="evade()">NO</button>
+</div>
+</div>
+
+<div class="glass" id="final-reveal" style="display:none; text-align:center;">
+<h1 style="color:#ff4757; text-shadow: 0 0 30px #ff4757; font-size:3.5rem;">THANK YOU ❤</h1>
+<p>Connection with <span class="highlight">(TIME)</span> restored.</p>
+</div>
+</section>
+</div>
+
+<script>
+const audio=document.getElementById("bgMusic");
+const video=document.getElementById("bgVideo");
+const videoContainer=document.getElementById("video-container");
+const overlay=document.getElementById("overlay");
+const mainContent=document.getElementById("main-content");
+const cursor=document.getElementById("cursor");
+
+document.getElementById('honesty-slider').addEventListener('input', function() {
+    document.getElementById('honesty-val').innerText = this.value + '%';
+});
+document.getElementById('humor-slider').addEventListener('input', function() {
+    document.getElementById('humor-val').innerText = this.value + '%';
+});
+
+document.addEventListener("mousemove",e=>{
+    cursor.style.left=(e.clientX-6)+"px";
+    cursor.style.top=(e.clientY-6)+"px";
+});
+
+function initiate(){
+    audio.play();
+    video.play();
+    overlay.style.opacity="0";
+    setTimeout(()=>{
+        overlay.style.display="none";
+        videoContainer.style.opacity="1";
+        mainContent.style.visibility="visible";
+        mainContent.style.opacity="1";
+        document.body.style.overflow="auto";
+        drawStars();
+    },1000);
+}
+
+function evade(){
+    const btn=document.getElementById("no-btn");
+    btn.style.position = "fixed";
+    const jumpX = Math.random() * (window.innerWidth - 150);
+    const jumpY = Math.random() * (window.innerHeight - 80);
+    btn.style.left = jumpX + "px";
+    btn.style.top = jumpY + "px";
+}
+
+function celebrate(){
+    document.getElementById("action-box").style.display="none";
+    document.getElementById("final-reveal").style.display="block";
+    document.getElementById("thankyou-bg").style.opacity = "1";
+    
+    // Start falling hearts
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.innerHTML = "❤";
+        heart.classList.add("heart");
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+        heart.style.fontSize = Math.random() * 1.5 + 1 + "rem";
+        document.body.appendChild(heart);
+        
+        setTimeout(() => {
+            heart.remove();
+        }, 5000);
+    }, 300);
+}
+
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let stars=Array(500).fill().map(()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,size:Math.random()*1.5,speed:Math.random()*0.3+0.05,opacity:Math.random()}));
+function drawStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{ctx.fillStyle=`rgba(255,255,255,${s.opacity})`;ctx.beginPath();ctx.arc(s.x,s.y,s.size,0,Math.PI*2);ctx.fill();s.y-=s.speed;if(s.y<0)s.y=canvas.height;});
+    requestAnimationFrame(drawStars);
+}
+</script>
+</body>
+</html>
